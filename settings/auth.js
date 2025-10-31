@@ -5,10 +5,6 @@ const mongoose = require('mongoose');
 const findOrCreate = require("mongoose-findorcreate");
 require('dotenv').config()
 
-var express = require('express');
-var bodyParser = require('body-parser');
-var urlencodedParser = bodyParser.urlencoded({ extended: false });
-var router = express.Router();
 
 passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
@@ -16,20 +12,19 @@ passport.use(new GoogleStrategy({
   callbackURL: process.env.GOOGLE_CALLBACKURL,
   passReqToCallback: true
 },
-  async function (request, accessToken, refreshToken, profile, done) {
-    let user = await User.findOne({ googleId: profile.id })
-    if (user) return done(null, user)
-
-    const newUser = new User({ googleId: profile.id, picture: profile.picture, name: profile.name, email: profile.email, enrolled: [] })
-    await newUser.save()
-    return done(null, newUser)
+  function (request, accessToken, refreshToken, profile, done) {
+    User.findOrCreate({ googleId: profile.id, picture: profile.picture, name: profile.name, email: profile.email, enrolled: [] }, function (err, user) {
+      return done(err, user);
+    });
   }
 ));
 
 passport.serializeUser(function (user, done) {
-  done(null, user);
+  done(null, user._id);
 });
 
-passport.deserializeUser(function (user, done) {
-  done(null, user);
+passport.deserializeUser(function (id, done) {
+  User.findById(id, function (err, user) {
+    done(err, user);
+  });
 });

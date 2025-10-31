@@ -1,5 +1,6 @@
 const express = require('express')
-const session = require('cookie-session');
+const session = require('express-session');
+const MongoStore = require('connect-mongo');
 const mongoose = require('mongoose');
 const passport = require('passport');
 const app = express()
@@ -25,11 +26,11 @@ app.set('view engine', 'ejs')
 
 // Express session
 app.use(session({
-    secret: process.env.DB_SECRET,
-    resave: false,
-    saveUninitialized: true
-  })
-);
+  secret: process.env.DB_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  store: MongoStore.create({ mongoUrl: process.env.DB_URL })
+}));
 
 // Passport middleware
 app.use(passport.initialize())
